@@ -5,6 +5,17 @@ import 'package:flutter_app_packager/src/makers/appimage/make_appimage_config.da
 import 'package:path/path.dart' as path;
 import 'package:shell_executor/shell_executor.dart';
 
+// Use the host's GL loaders and compiler runtimes so GPU drivers can load
+// with the library versions they require.
+const _systemGraphicsLibraries = {
+  'libEGL.so.1',
+  'libGL.so.1',
+  'libGLX.so.0',
+  'libGLdispatch.so.0',
+  'libgcc_s.so.1',
+  'libstdc++.so.6',
+};
+
 class AppPackageMakerAppImage extends AppPackageMaker {
   @override
   String get name => 'appimage';
@@ -177,7 +188,9 @@ class AppPackageMakerAppImage extends AppPackageMaker {
           final referencedSharedLibs = await _getSharedDependencies(so.path)
               .then((d) => d.difference(libFlutterGtkDeps)
                 ..removeWhere(
-                  (lib) => lib.contains('libflutter_linux_gtk.so'),
+                  (lib) =>
+                      lib.contains('libflutter_linux_gtk.so') ||
+                      _systemGraphicsLibraries.contains(path.basename(lib)),
                 ));
 
           if (referencedSharedLibs.isEmpty) return;
