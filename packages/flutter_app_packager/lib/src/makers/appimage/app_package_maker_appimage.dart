@@ -156,13 +156,17 @@ class AppPackageMakerAppImage extends AppPackageMaker {
         'libflutter_linux_gtk.so',
         'libgtk-3.so.0',
       ];
+      final sharedObjectName = RegExp(r'\.so(?:\.\d+)*$');
 
       final appSOLibs = Directory(path.join(
         makeConfig.packagingDirectory.path,
         '${makeConfig.appName}.AppDir/lib',
       ))
           .listSync()
-          .where((e) => !defaultSharedObjects.contains(path.basename(e.path)));
+          .whereType<File>()
+          .where((file) =>
+              sharedObjectName.hasMatch(path.basename(file.path)) &&
+              !defaultSharedObjects.contains(path.basename(file.path)));
 
       await $('mkdir', [
         '-p',
