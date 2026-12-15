@@ -254,7 +254,7 @@ class AppPackageMakerAppImage extends AppPackageMaker {
           makeConfig.outputFile.path.replaceAll('.appimage', '.AppImage'),
         ],
         environment: {
-          'ARCH': 'x86_64',
+          'ARCH': _getArchitecture(),
         },
       ).then((value) {
         if (value.exitCode != 0) {
@@ -269,4 +269,30 @@ class AppPackageMakerAppImage extends AppPackageMaker {
       throw MakeError(e.toString());
     }
   }
+}
+
+String _getArchitecture() {
+  final override = Platform.environment['ARCH'];
+  if (override != null && override.isNotEmpty) return override;
+  try {
+    final result = Process.runSync('uname', ['-m']);
+    if (result.exitCode == 0) {
+      final machine = '${result.stdout}'.trim();
+      switch (machine) {
+        case 'aarch64':
+        case 'arm64':
+          return 'aarch64';
+        case 'armv7l':
+          return 'armhf';
+        case 'i386':
+        case 'i686':
+          return 'i686';
+        case '':
+          break;
+        default:
+          return machine;
+      }
+    }
+  } catch (_) {}
+  return 'x86_64';
 }
